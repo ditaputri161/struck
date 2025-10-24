@@ -1,0 +1,234 @@
+#include <iostream>
+#include <string>
+#include <fstream>
+#include <vector>
+#include <algorithm>
+#include <sstream> // penting untuk parsing file
+using namespace std;
+
+// ===================== PROGRAM MAHASISWA (ASLI, TIDAK DIUBAH) =====================
+struct tanggal {
+    int hari;
+    int bulan;
+    int tahun;
+};
+
+struct nilai {
+    float uts;
+    float uas;
+    float tugas;
+};
+
+struct mahasiswa {
+    string nama;
+    int umur;
+    string jurusan;
+    tanggal lahir;
+    nilai rapot;
+};
+
+float NilaiAkhir(nilai rapot){
+  return (rapot.uas*0.4)+(rapot.uts*0.35)+(rapot.tugas*0.25);
+}
+void input(int total,mahasiswa pelajar[]){
+     for (int i=0;i<total;i++){
+        cout<<"======MASUKKAN DATA MAHASISWA KE-"<<(i+1)<<" ======"<<endl;
+        cout << "masukkan nama: "; 
+        cin>>pelajar[i].nama;
+        cout << "masukkan umur: ";
+        cin>>pelajar[i].umur;
+        cout << "masukkan jurusa: ";
+        cin>>pelajar[i].jurusan;
+
+        cout << "masukkan tanggal lahir: ";
+        cin>>pelajar[i].lahir.hari;
+        cout << "masukkan bulan lahir: ";
+        cin>>pelajar[i].lahir.bulan;
+        cout << "masukkan tahun lahir: ";
+        cin>>pelajar[i].lahir.tahun;
+
+        cout << "masukkan nilai uts: ";
+        cin>>pelajar[i].rapot.uts;
+        cout << "masukkan nilai uas: ";
+        cin>>pelajar[i].rapot.uas;
+        cout << "masukkan nilai tugas: ";
+        cin>>pelajar[i].rapot.tugas;
+    }
+}
+void output(int total,mahasiswa pelajar[]){
+        for (int i =0; i<total;i++){
+            cout<<"====== DATA MAHASISWA KE-"<<(i+1)<<" ======"<<endl;
+            cout << "nama = " << pelajar[i].nama << endl;
+            cout<< "umur = " << pelajar[i].umur << endl;
+            cout<< "jurusan = " << pelajar[i].jurusan << endl;
+            cout << "Tanggal,bulan,lahir "<< "=" << pelajar[i].lahir.hari << "-" << pelajar[i].lahir.bulan << "-" <<pelajar[i].lahir.tahun<<endl;
+            cout << "nilai uts: " << pelajar[i].rapot.uts << endl;
+            cout<< "nilai uas: " << pelajar[i].rapot.uas << endl;
+            cout<< "nilai tugas: " << pelajar[i].rapot.tugas << endl;
+            cout << "Uts 35%: " << pelajar[i].rapot.uts*0.35 << endl;
+            cout << "Uas 40%: " << pelajar[i].rapot.uas*0.4 << endl;
+            cout<<"tugas 25%: " << pelajar[i].rapot.tugas*0.25 << endl;
+            cout<<"nilai akhir siswa: "<<NilaiAkhir(pelajar[i].rapot)<<endl;
+    }
+}
+// ================================================================================
+
+
+// ===================== PROGRAM SISWA (MODIFIKASI MENYIMPAN KE FILE) =====================
+
+struct nilaiSiswa {
+    float Mtk;
+    float BIn;
+    float Big;
+    float IPA;
+};
+
+struct siswa {
+    string nama;
+    string NISN;
+    string jurusan;
+    nilaiSiswa Nilai; // struct in struct
+};
+
+float nilaiAkhir(nilaiSiswa n) {
+    return (n.Mtk * 0.4) + (n.IPA * 0.3) + (n.BIn * 0.2) + (n.Big * 0.1);
+}
+
+void tambahDataSiswa() {
+    ofstream file("siswa.txt", ios::app);
+    siswa s;
+    cout << "\n=== TAMBAH DATA SISWA ===\n";
+
+    cin.ignore(); // buang newline sisa dari cin sebelumnya
+    cout << "Masukkan nama: ";
+    getline(cin, s.nama);
+    cout << "Masukkan NISN: ";
+    getline(cin, s.NISN);
+    cout << "Masukkan jurusan: ";
+    getline(cin, s.jurusan);
+
+    cout << "Nilai Matematika: ";
+    cin >> s.Nilai.Mtk;
+    cout << "Nilai B. Indonesia: ";
+    cin >> s.Nilai.BIn;
+    cout << "Nilai B. Inggris: ";
+    cin >> s.Nilai.Big;
+    cout << "Nilai IPA: ";
+    cin >> s.Nilai.IPA;
+
+    file << s.nama << "|" << s.NISN << "|" << s.jurusan << "|"
+         << s.Nilai.Mtk << " " << s.Nilai.BIn << " " << s.Nilai.Big << " " << s.Nilai.IPA << endl;
+    file.close();
+    cout << "Data berhasil disimpan ke siswa.txt!\n";
+}
+
+void tampilDataSiswa() {
+    ifstream file("siswa.txt");
+    siswa s;
+    cout << "\n=== DAFTAR SISWA ===\n";
+    string line;
+    while (getline(file, line)) {
+        stringstream ss(line);
+        getline(ss, s.nama, '|');
+        getline(ss, s.NISN, '|');
+        getline(ss, s.jurusan, '|');
+        ss >> s.Nilai.Mtk >> s.Nilai.BIn >> s.Nilai.Big >> s.Nilai.IPA;
+
+        cout << "Nama: " << s.nama << endl;
+        cout << "NISN: " << s.NISN << endl;
+        cout << "Jurusan: " << s.jurusan << endl;
+        cout << "Nilai Akhir: " << nilaiAkhir(s.Nilai) << endl;
+        cout << "----------------------------\n";
+    }
+    file.close();
+}
+
+void cariSiswa() {
+    ifstream file("siswa.txt");
+    string cariNISN;
+    siswa s;
+    bool ditemukan = false;
+    string line;
+
+    cout << "\nMasukkan NISN yang ingin dicari: ";
+    cin.ignore();
+    getline(cin, cariNISN);
+
+    while (getline(file, line)) {
+        stringstream ss(line);
+        getline(ss, s.nama, '|');
+        getline(ss, s.NISN, '|');
+        getline(ss, s.jurusan, '|');
+        ss >> s.Nilai.Mtk >> s.Nilai.BIn >> s.Nilai.Big >> s.Nilai.IPA;
+
+        if (s.NISN == cariNISN) {
+            cout << "\n=== DATA DITEMUKAN ===\n";
+            cout << "Nama: " << s.nama << endl;
+            cout << "Jurusan: " << s.jurusan << endl;
+            cout << "Nilai Akhir: " << nilaiAkhir(s.Nilai) << endl;
+            ditemukan = true;
+            break;
+        }
+    }
+    if (!ditemukan) cout << "Data dengan NISN " << cariNISN << " tidak ditemukan!\n";
+    file.close();
+}
+
+void ranking() {
+    ifstream file("siswa.txt");
+    vector<pair<string, float>> data;
+    siswa s;
+    string line;
+    while (getline(file, line)) {
+        stringstream ss(line);
+        getline(ss, s.nama, '|');
+        getline(ss, s.NISN, '|');
+        getline(ss, s.jurusan, '|');
+        ss >> s.Nilai.Mtk >> s.Nilai.BIn >> s.Nilai.Big >> s.Nilai.IPA;
+        data.push_back({s.nama, nilaiAkhir(s.Nilai)});
+    }
+    file.close();
+
+    sort(data.begin(), data.end(), [](auto &a, auto &b) {
+        return a.second > b.second;
+    });
+
+    cout << "\n=== RANKING SISWA ===\n";
+    int rank = 1;
+    for (auto &d : data) {
+        cout << rank++ << ". " << d.first << " - Nilai Akhir: " << d.second << endl;
+    }
+}
+
+// ===================== MAIN UNTUK PILIH MENU SISWA =====================
+int main()
+{
+    int pilihan;
+    do {
+        cout << "\n===== MENU UTAMA =====\n";
+        cout << "1. Tambah Data Siswa\n";
+        cout << "2. Tampilkan Semua Data\n";
+        cout << "3. Cari Berdasarkan NISN\n";
+        cout << "4. Tampilkan Ranking\n";
+        cout << "5. Jalankan Program Mahasiswa (Asli)\n";
+        cout << "0. Keluar\n";
+        cout << "Pilih menu: ";
+        cin >> pilihan;
+
+        if (pilihan == 1) tambahDataSiswa();
+        else if (pilihan == 2) tampilDataSiswa();
+        else if (pilihan == 3) cariSiswa();
+        else if (pilihan == 4) ranking();
+        else if (pilihan == 5) {
+            int total;
+            cout<<"masukkan jumlah data mahasiswa:";
+            cin>>total;
+            mahasiswa pelajar[total];
+            input(total, pelajar);
+            output(total, pelajar);
+        }
+    } while (pilihan != 0);
+
+    cout << "Program selesai.\n";
+    return 0;
+}
